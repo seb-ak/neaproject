@@ -6,29 +6,10 @@ class MobileControlls {
 
         this.style = `
 <style>
-    #hideshow {
-        margin: 0;
-        padding:0;
-        bottom: 0;
-        left: 0;
-        font-size: 2vmin;
-        position: absolute;
-        
-        text-align: center;
-        font-weight: bold;
-        color: var(--color);
-        font-size: 2.8vmin;
-        background-color: var(--background-color);
-        border-color: var(--color);
-    }
-
-    .hidden {
-        display: none;
-    }
 
     #controls {
-        bottom: 10vmin;
-        width: 100vmin;
+        bottom: 15vh;
+        width: 100vw;
         height: 43vmin;
         position: absolute;
         margin-top: 2vmin;
@@ -42,8 +23,6 @@ class MobileControlls {
         user-select: none;
         -webkit-user-select: none;
         -ms-user-select: none;
-        
-        background-color: var(--background-color);
     }
 
     * {
@@ -196,7 +175,7 @@ class MobileControlls {
 `
 
         this.html = `
-<div id="controls" class="hidden">
+<div id="controls" class="container hidden">
 
     <div id="joystick">
         <div></div>
@@ -212,8 +191,6 @@ class MobileControlls {
     <button id="start">START</button>
 
 </div>
-
-<button id="hideshow">Touch Controls</button>
 `
 
         document.body.insertAdjacentHTML("beforeend", this.style);
@@ -224,7 +201,7 @@ class MobileControlls {
             event.stopImmediatePropagation();
         });
 
-        hideshow.addEventListener('click', () => { controls.classList.toggle('hidden'); });
+        // touchControlls.addEventListener('click', () => { controls.classList.toggle('hidden'); });
 
         this.keysDown = {}
 

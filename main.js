@@ -744,8 +744,8 @@ class Main {
     }
 
     draw() {
-        logError(window.devicePixelRatio)
-        this.canvas.style.scale = window.devicePixelRatio
+        // logError(window.devicePixelRatio)
+        // this.canvas.style.scale = window.devicePixelRatio
 
         const colour = {dark:{r:0,g:0,b:0},light:{r:255,g:255,b:255}}
 
@@ -856,3 +856,55 @@ let i = setInterval(()=>{
     main = new Main();
     clearInterval(i)
 })
+
+
+function clearTabs() {
+    for(const e of document.getElementsByClassName("container")) {
+        e.classList.toggle('hidden', true);
+    }
+    for(const e of document.getElementsByClassName("tab")) {
+        e.classList.toggle('tabActive', false);
+    }
+}
+
+hints_tab.addEventListener('click', () => {
+    clearTabs()
+    hints.classList.toggle('hidden', false);
+    hints_tab.classList.toggle('tabActive', true);
+});
+
+touchControlls_tab.addEventListener('click', () => {
+    clearTabs()
+    controls.classList.toggle('hidden', false);
+    touchControlls_tab.classList.toggle('tabActive', true);
+});
+
+feedback_tab.addEventListener('click', () => {
+    clearTabs()
+    feedback.classList.toggle('hidden', false);
+    feedback_tab.classList.toggle('tabActive', true);
+});
+
+
+
+
+
+const formData = [
+{q:"Your Name -optional",type:"text"},
+{q:"did you find any bugs if you did ",type:"longText"},
+{q:"how intuitive are the controls",type:"choices",choices:["really intuative","not intuitive"]},
+]
+let formHtml = "<form>"
+
+for (const e of formData) {
+    formHtml += e.q
+    if (e.type == "text") {
+        formHtml += `<input type="text">`
+    } else if (e.type == "longText") {
+        formHtml += `<textarea></textarea>`
+    } else if (e.type == "choices") {
+        formHtml += ``
+    }
+}
+
+feedback.insertAdjacentHTML("beforeend", formHtml);

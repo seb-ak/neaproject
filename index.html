@@ -29,13 +29,37 @@
       margin: auto;
     }
     .container {
-      display: flex;
-      flex-direction: row;
+      max-height: 50vh;
+      /* display: flex;
+      flex-direction: row; */
     }
-    .box {
-      width: 50%;
-      height: min-content;
-      overflow: scroll;
+
+    .tabContainer {
+      bottom: 0;
+      position: absolute;
+    }
+
+    .tab {
+      color: var(--color);
+      background-color: var(--background-color);
+      border: var(--color) 0.3rem solid;
+      border-top-left-radius: 0.5rem;
+      border-top-right-radius: 0.5rem;
+    }
+
+    .tab:hover {
+      transform: translateY(0.1rem);
+      border-top-left-radius: 0.4rem;
+      border-top-right-radius: 0.4rem;
+    }
+
+    .tabActive {
+      color: var(--background-color);
+      background-color: var(--color);
+    }
+
+    .hidden {
+      display: none;
     }
   </style>
 
@@ -44,48 +68,58 @@
 
   <canvas id="gameCanvas" width="384" height="288"></canvas>
   
-  <div class="container">
+  <div id="console"> <p>FPS: </p>  </div>
 
-    <div class="box">
-      <div id="console"> <p>FPS: </p>  </div>
-    
-      controls
-      <ul>
-        <li>WASD to move</li>
-        <li>Space to jump</li>
-        <li>E to interact</li>
-        <li>Escape to pause game</li>
-      </ul>
-    
-      hints
-      <ul>
-        <li>hold jump to go higher</li>
-        <li>tap jump to go less high</li>
-    
-        <li>hold up and tap jump in air to double jump</li>
-        <li>hold left or right and tap jump in air to dash</li>
-        <li>hold down and tap jump in air to ground slam</li>
-    
-        <li>hold S to crouch</li>
-        <li>crouch whilst running to slide</li>
-        <li>jump whilst sliding to slide jump</li>
-    
-        <li>unlock the door to fight the boss</li>
-        <li>damage the boss by jumping on flashing weakpoints</li>
-      </ul>
-    </div>
+  <div id="hints" class="container hidden">
 
-    <div class="box">
-      <!-- <form>
-        <input type="text">
-        <textarea f></textarea>
+    controls
+    <ul>
+      <li>WASD to move</li>
+      <li>Space to jump</li>
+      <li>E to interact</li>
+      <li>Escape to pause game</li>
+    </ul>
+  
+    hints
+    <ul>
+      <li>hold jump to go higher</li>
+      <li>tap jump to go less high</li>
+  
+      <li>hold up and tap jump in air to double jump</li>
+      <li>hold left or right and tap jump in air to dash</li>
+      <li>hold down and tap jump in air to ground slam</li>
+  
+      <li>hold S to crouch</li>
+      <li>crouch whilst running to slide</li>
+      <li>jump whilst sliding to slide jump</li>
+  
+      <li>unlock the door to fight the boss</li>
+      <li>damage the boss by jumping on flashing weakpoints</li>
+    </ul>
+    
+  </div>
 
-        <input type="submit">
-      </form> -->
-    </div>
+  <div id="feedback" class="container hidden">
 
+    <form>
+      <input type="text">
+      <textarea></textarea>
+      <button> Submit </button>
+    </form>
 
   </div>
+
+
+  <div class="tabContainer">
+    
+    <button id="hints_tab" class="tab">Hints</button>
+    
+    <button id="touchControlls_tab" class="tab">Touch Controls</button>
+    
+    <button id="feedback_tab" class="tab">Give Feedback</button>
+
+  </div>
+
 
   <script type="module" src="./main.js"></script>
 
