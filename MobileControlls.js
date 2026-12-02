@@ -225,8 +225,8 @@ class MobileControlls {
         // document.getElementById("btnA").addEventListener("mouseup", e => { this.simulateKeyUp("Space"); });
     
         // B button
-        document.getElementById("btnB").addEventListener("touchstart", e => { this.simulateKeyDown("Space"); }, {passive:false});
-        document.getElementById("btnB").addEventListener("touchend", e => { this.simulateKeyUp("Space"); }, {passive:false});
+        document.getElementById("btnB").addEventListener("touchstart", e => { this.simulateKeyDown("Shift"); }, {passive:false});
+        document.getElementById("btnB").addEventListener("touchend", e => { this.simulateKeyUp("Shift"); }, {passive:false});
         // document.getElementById("btnB").addEventListener("mousedown", e => { this.simulateKeyDown("Space"); });
         // document.getElementById("btnB").addEventListener("mouseup", e => { this.simulateKeyUp("Space"); });
     

@@ -380,7 +380,7 @@ export class Player extends physicsObject {
             left:  {keys:["KeyA","ArrowLeft"],active:false},
             right: {keys:["KeyD","ArrowRight"],active:false},
             jump:  {keys:["Space","ControlRight","Digit0","Insert"],active:false},
-            // dash:  {keys:["Shift",],active:false},
+            dash:  {keys:["ShiftLeft","Digit1"],active:false},
             select:{keys:["KeyE","Enter"],active:false},
         }
         document.addEventListener("keydown", (event) => {
@@ -700,6 +700,16 @@ export class Player extends physicsObject {
             this.justJumped = false
         }
 
+        /////////////////
+        // Dash logic //
+        ///////////////
+
+        const dashVec = this.facingVector
+        if (dashVec.x != 0) {
+            dashVec.y = 0
+        }
+
+
         //////////////////
         // Double jump //
         ////////////////
@@ -727,6 +737,30 @@ export class Player extends physicsObject {
                 this.canDash = false;
                 this.jumpTime = 0;
 
+                if (this.dashFacingVector.y < 0) { // down
+
+                    this.velocity.y = -this.velocity.length() - this.doubleJumpForce;
+                    this.velocity.x = 0;
+                    this.justJumped = true;
+                    
+                } else { // up
+                    
+                    if (this.unlocks.doubleJump) {
+                        const direction = Math.sign(this.velocity.x)
+                        this.velocity.y = this.doubleJumpForce;
+                        this.velocity.x += direction * this.doubleJumpForce * 0.1;
+                    }
+                }
+            }
+        } else if (canDoubleJump && this.pressedInputs.dash.active) { // dash
+            this.hasDoubleJump = false;
+
+            this.dashFacingVector = dashVec.normalise()
+
+            if (this.canDash && !this.isCrouching) {
+                this.canDash = false;
+                this.jumpTime = 0;
+
                 if (this.dashFacingVector.y == 0) { // sideways
 
                     if (this.unlocks.dash) {
@@ -734,22 +768,10 @@ export class Player extends physicsObject {
                         const dashVector = this.dashFacingVector.mult(this.dashForce);
                         this.velocity = dashVector;
                     }
-
-                } else if (this.dashFacingVector.y > 0) { // up
-
-                    if (this.unlocks.doubleJump) {
-                        const direction = Math.sign(this.velocity.x)
-                        this.velocity.y = this.doubleJumpForce;
-                        this.velocity.x += direction * this.doubleJumpForce * 0.1;
-                    }
-
-                } else { // down
-
-                    this.velocity.y = -this.velocity.length() - this.doubleJumpForce;
-                    this.velocity.x = 0;
-                    this.justJumped = true;
                 }
             }
+
+
         } else if (this.isOnFloor) {
             this.canDash = true;
             this.hasDoubleJump = true;
