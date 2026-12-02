@@ -18,7 +18,6 @@
       font-weight: bold; 
       font-family: monospace;
       margin: 0;
-      overflow: hidden;
       min-height: 100vh;
     }
     #gameCanvas {
@@ -36,7 +35,10 @@
 
     .tabContainer {
       bottom: 0;
-      position: absolute;
+      position: fixed;
+      display: flex;
+      flex-direction: row;
+      width: 100vw;
     }
 
     .tab {
@@ -45,6 +47,8 @@
       border: var(--color) 0.3rem solid;
       border-top-left-radius: 0.5rem;
       border-top-right-radius: 0.5rem;
+      width: 100vw;
+      min-height: 4vmin;
     }
 
     .tab:hover {
@@ -61,6 +65,103 @@
     .hidden {
       display: none;
     }
+
+    .formContainer {
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      max-width: 400px;
+    }
+
+    fieldset {
+      border: 0.1px dashed var(--color);
+      /* border-color: transparent; */
+      margin-bottom: 1rem;
+    }
+
+    fieldset legend {
+      font-size: medium;
+      /* font-weight: bolder; */
+    }
+    
+    fieldset div#flex {
+      display: flex;
+      flex-direction: row;
+      width: 100%;
+    }
+    
+    fieldset div#grid {
+      display: flex;
+      justify-content: space-evenly;
+      width: 100%;
+    }
+
+    fieldset label {
+      font-size: small;
+      font-weight: lighter;
+      width: 50%;
+    }
+    
+    fieldset label#left {
+      text-align: left;
+    }
+    fieldset label#right {
+      text-align: right;
+    }
+
+
+.circle-radio input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.circle-radio span {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 1.5rem;
+  border: 2px solid var(--color);
+  color: var(--color);
+  background-color: transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.circle-radio input[type="radio"]:checked + span {
+  background-color: var(--color);
+  color: var(--background-color)
+}
+
+.circle-radio input[type="radio"]:focus-visible + span {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+textarea {
+  width: 90%;
+  height: 5rem;
+  resize: none;
+}
+
+input[type="text"], textarea {
+  border: solid 1px var(--color);
+  background-color: var(--background-color);
+  color: var(--color);
+}
+input[type="text"]:focus-visible, textarea:focus-visible {
+  outline: 1px solid var(--color);
+  outline-style: hidden;
+}
+
+
+
   </style>
 
 </head>
@@ -100,12 +201,6 @@
   </div>
 
   <div id="feedback" class="container hidden">
-
-    <form>
-      <input type="text">
-      <textarea></textarea>
-      <button> Submit </button>
-    </form>
 
   </div>
 

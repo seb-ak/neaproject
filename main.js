@@ -890,21 +890,138 @@ feedback_tab.addEventListener('click', () => {
 
 
 const formData = [
-{q:"Your Name -optional",type:"text"},
-{q:"did you find any bugs if you did ",type:"longText"},
-{q:"how intuitive are the controls",type:"choices",choices:["really intuative","not intuitive"]},
+
+{q:"Your Name - optional",type:"text"},
+
+{q:"How fun is the movement",type:"range",range:["Not fun","Really fun"]},
+
+{q:"How easy is it to double jump",type:"range",range:["Too hard","Too easy"]},
+
+{q:"How easy is it to dash",type:"range",range:["Too hard","Too easy"]},
+
+{q:"How easy is it to land on a small platform without falling off",type:"range",range:["Too hard","Too easy"]},
+
+{q:"How intuitive are the controls",type:"range",range:["Not intuitive","Really intuitive"]},
+
+{q:"How responsive are the controls",type:"range",range:["Not responsive","Really responsive"]},
+
+{q:"What would you change about the controls",type:"longText"},
+
+{q:"Was the tutorial useful",type:"range",range:["Not useful","Really useful"]},
+
+{q:"How intuitive are the menus to navigate",type:"range",range:["Not intuitive","Really intuitive"]},
+
+{q:"How much do you think you improved since the start of the game",type:"range",range:["No improvement","Lots of improvement"]},
+
+{q:"Was there the right number of checkpoints",type:"range",range:["Not enough","Too many"]},
+
+{q:"How easy was it to know the way ahead",type:"range",range:["Too hard","Too easy"]},
+
+{q:"Was the boss fight the right level of difficulty",type:"range",range:["Too hard","Too easy"]},
+
+{q:"Is it easy to tell apart platforms from the level",type:"range",range:["Too hard","Too easy"]},
+
+{q:"Does the pixilated effect make the game hard to see",type:"range",range:["Hard to see","Easy to see"]},
+
+{q:"What should I call the game - optional",type:"text"},
+
+{q:"What bugs/glitches have you found. If so, what did you do to cause it",type:"longText"},
+
+{q:"How much fun did you have playing",type:"range",range:["Really boring","Lots of fun"]},
+
+{q:"Would you recommend this to a friend",type:"yesNo"},
+
+{q:"Would you play it again if there was a second level",type:"yesNo"},
+
+{q:"Additional comments – optional",type:"longText"},
+
+
+{q:"Total Time played",type:"auto"},
+{q:"Time Played per checkpoint",type:"auto"},
+{q:"Total Deaths",type:"auto"},
+{q:"Deaths per checkpoint",type:"auto"},
+{q:"Settings",type:"auto"},
+{q:"Changed any setting",type:"auto"},
+
+
 ]
-let formHtml = "<form>"
+let formHtml = `<div class="formContainer"><form>`
 
 for (const e of formData) {
-    formHtml += e.q
+    const i = formData.indexOf(e);
+
     if (e.type == "text") {
-        formHtml += `<input type="text">`
+
+        formHtml += `<fieldset>
+            <legend>${e.q}</legend>
+            <input type="text">
+        </fieldset>`
+
     } else if (e.type == "longText") {
-        formHtml += `<textarea></textarea>`
-    } else if (e.type == "choices") {
-        formHtml += ``
+
+        formHtml += `<fieldset>
+            <legend>${e.q}</legend>
+            <textarea maxLength="200"></textarea>
+        </fieldset>`
+
+    } else if (e.type == "range") {
+
+        formHtml += `<fieldset>
+            <legend>${e.q}</legend>
+            <div id="flex">
+                <label id="left">${e.range[0]}</label>
+                <label id="right">${e.range[1]}</label>
+            </div>
+            <div id="grid">
+                <label class="circle-radio" for="${i}rangeValue0">
+                    <input id="${i}rangeValue0" name="${i}" type="radio" value="0" class="range">
+                    <span>0</span>
+                </label>
+                <label class="circle-radio" for="${i}rangeValue1">
+                    <input id="${i}rangeValue1" name="${i}" type="radio" value="1" class="range">
+                    <span>1</span>
+                </label>
+                <label class="circle-radio" for="${i}rangeValue2">
+                    <input id="${i}rangeValue2" name="${i}" type="radio" value="2" class="range">
+                    <span>2</span>
+                </label>
+                <label class="circle-radio" for="${i}rangeValue3">
+                    <input id="${i}rangeValue3" name="${i}" type="radio" value="3" class="range">
+                    <span>3</span>
+                </label>
+                <label class="circle-radio" for="${i}rangeValue4">
+                    <input id="${i}rangeValue4" name="${i}" type="radio" value="4" class="range">
+                    <span>4</span>
+                </label>
+                <label class="circle-radio" for="${i}rangeValue5">
+                    <input id="${i}rangeValue5" name="${i}" type="radio" value="5" class="range">
+                    <span>5</span>
+                </label>
+            </div>
+        </fieldset>`
+
+    } else if (e.type == "yesNo") {
+
+        formHtml += `<fieldset>
+            <legend>${e.q}</legend>
+            <input id="${i}yes" name="${i}" type="radio" value="yes"/>
+            <label for="${i}yes">Yes</label>
+            <input id="${i}no" name="${i}" type="radio" value="no"/>
+            <label for="${i}no">No</label>
+        </fieldset>`
+
+    } else if (e.type == "auto") {
+        
+        formHtml += `<fieldset>
+            <legend>${e.q}</legend>
+            <input type="text" readonly> </input>
+        </fieldset>`
+
     }
 }
+
+formHtml += `
+<button id="submit" onclick="">Submit</button>
+</form></div>`
 
 feedback.insertAdjacentHTML("beforeend", formHtml);
