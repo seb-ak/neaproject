@@ -461,6 +461,7 @@ class Main {
     constructor() {
         
         this.stats = {
+            settingsChanged: false,
 			settings: {},
 			checkpoint: [],
             totalDeaths: 0,
@@ -534,6 +535,7 @@ class Main {
     }
 
     saveSettings()  {
+        this.stats.settingsChanged = true;
         localStorage.setItem('settings', JSON.stringify(this.settings));
     }
 
@@ -623,20 +625,25 @@ class Main {
         if (this.player.initialSpawn) {
             this.player.spawn(this.level[this.player.levelID]);
         }
-                
+
         if (this.player.killedBoss && (this.ui.activeScreen == this.ui.gameScreen || this.ui.activeScreen == this.ui.deathScreen)) {
             this.ui.activeScreen = this.ui.endScreen
             this.ui.endScreen.elements[1].text = `${this.stats.totaldeaths} Deaths`
             this.ui.endScreen.elements[2].text = `${this.stats.time}`
+            clearTabs()
+            feedback.classList.toggle('hidden', false);
+            feedback_tab.classList.toggle('tabActive', true);
         }
 
 
+        
         const paused = !(
             this.ui.activeScreen == this.ui.gameScreen ||
             this.ui.activeScreen == this.ui.deathScreen ||
             this.ui.activeScreen == this.ui.endScreen
         );
-
+        
+        if (!paused && feedback_tab.classList.contains('tabActive')) this.ui.activeScreen = this.ui.pauseMenuScreen
 
 
         // stats
@@ -648,7 +655,7 @@ class Main {
 
 			const checkpointId = this.player.activeSpawn.object.id
 			if (this.stats.checkpoint[checkpointId] == undefined) this.stats.checkpoint[checkpointId] = {time: 0, deaths:0}
-			this.stats.checkpoint[checkpointId].time += this.deltaTime
+			if (!paused) this.stats.checkpoint[checkpointId].time += this.deltaTime
 
 			this.stats.settings.colour = this.settings.colourScheme
 			this.stats.settings.dithering = this.settings.dithering
@@ -661,6 +668,17 @@ class Main {
             this.stats.time = `${minutes}:${seconds}.${milliseconds}`;
             // if (this.player.activeSpawn.object.id > this.stats.checkpoint) this.stats.checkpoint = this.player.activeSpawn.object.id;
             // console.log(this.stats)
+
+            if (feedbackForm) {
+                document.getElementsByName("Total Time played")[0].value = this.stats.rawTime
+                document.getElementsByName("Total Deaths")[0].value = this.stats.totalDeaths
+                document.getElementsByName("Per checkpoint data")[0].value = JSON.stringify(this.stats.checkpoint)
+                document.getElementsByName("Settings")[0].value = `Dithering:${this.stats.settings.dithering} 
+Colour:${this.stats.settings.colourScheme} 
+PerformanceMode:${this.stats.settings.performance}`
+                document.getElementsByName("Changed any setting")[0].value = this.stats.settingsChanged? "Yes":"No"
+                document.getElementsByName("Average FPS")[0].value = this.stats.fpsAverage
+            }
         //
 
 
@@ -858,7 +876,7 @@ let i = setInterval(()=>{
 })
 
 
-function clearTabs() {
+export function clearTabs() {
     for(const e of document.getElementsByClassName("container")) {
         e.classList.toggle('hidden', true);
     }
@@ -891,7 +909,7 @@ feedback_tab.addEventListener('click', () => {
 
 const formData = [
 
-{q:"Your Name - optional",type:"text"},
+{q:"Your Name - optional",type:"text",optional:true},
 
 {q:"How fun is the movement",type:"range",range:["Not fun","Really fun"]},
 
@@ -923,7 +941,7 @@ const formData = [
 
 {q:"Does the pixilated effect make the game hard to see",type:"range",range:["Hard to see","Easy to see"]},
 
-{q:"What should I call the game - optional",type:"text"},
+{q:"What should I call the game - optional",type:"text",optional:true},
 
 {q:"What bugs/glitches have you found. If so, what did you do to cause it",type:"longText"},
 
@@ -933,35 +951,37 @@ const formData = [
 
 {q:"Would you play it again if there was a second level",type:"yesNo"},
 
-{q:"Additional comments – optional",type:"longText"},
+{q:"Additional comments - optional",type:"longText",optional:true},
 
 
 {q:"Total Time played",type:"auto"},
-{q:"Time Played per checkpoint",type:"auto"},
 {q:"Total Deaths",type:"auto"},
-{q:"Deaths per checkpoint",type:"auto"},
+{q:"Per checkpoint data",type:"auto"},
 {q:"Settings",type:"auto"},
 {q:"Changed any setting",type:"auto"},
+{q:"Average FPS",type:"auto"},
 
 
 ]
-let formHtml = `<div class="formContainer"><form>`
+let formHtml = `<div class="formContainer"><form id="feedbackForm">`
 
 for (const e of formData) {
     const i = formData.indexOf(e);
+    // const name = i;
+    const name = e.q;
 
     if (e.type == "text") {
 
         formHtml += `<fieldset>
             <legend>${e.q}</legend>
-            <input type="text">
+            <input type="text" maxLength="20" name="${name}">
         </fieldset>`
 
     } else if (e.type == "longText") {
 
         formHtml += `<fieldset>
             <legend>${e.q}</legend>
-            <textarea maxLength="200"></textarea>
+            <textarea maxLength="200" name="${name}"></textarea>
         </fieldset>`
 
     } else if (e.type == "range") {
@@ -974,27 +994,27 @@ for (const e of formData) {
             </div>
             <div id="grid">
                 <label class="circle-radio" for="${i}rangeValue0">
-                    <input id="${i}rangeValue0" name="${i}" type="radio" value="0" class="range">
+                    <input id="${i}rangeValue0" name="${name}" type="radio" value="0" class="range">
                     <span>0</span>
                 </label>
                 <label class="circle-radio" for="${i}rangeValue1">
-                    <input id="${i}rangeValue1" name="${i}" type="radio" value="1" class="range">
+                    <input id="${i}rangeValue1" name="${name}" type="radio" value="1" class="range">
                     <span>1</span>
                 </label>
                 <label class="circle-radio" for="${i}rangeValue2">
-                    <input id="${i}rangeValue2" name="${i}" type="radio" value="2" class="range">
+                    <input id="${i}rangeValue2" name="${name}" type="radio" value="2" class="range">
                     <span>2</span>
                 </label>
                 <label class="circle-radio" for="${i}rangeValue3">
-                    <input id="${i}rangeValue3" name="${i}" type="radio" value="3" class="range">
+                    <input id="${i}rangeValue3" name="${name}" type="radio" value="3" class="range">
                     <span>3</span>
                 </label>
                 <label class="circle-radio" for="${i}rangeValue4">
-                    <input id="${i}rangeValue4" name="${i}" type="radio" value="4" class="range">
+                    <input id="${i}rangeValue4" name="${name}" type="radio" value="4" class="range">
                     <span>4</span>
                 </label>
                 <label class="circle-radio" for="${i}rangeValue5">
-                    <input id="${i}rangeValue5" name="${i}" type="radio" value="5" class="range">
+                    <input id="${i}rangeValue5" name="${name}" type="radio" value="5" class="range">
                     <span>5</span>
                 </label>
             </div>
@@ -1004,67 +1024,94 @@ for (const e of formData) {
 
         formHtml += `<fieldset>
             <legend>${e.q}</legend>
-            <input id="${i}yes" name="${i}" type="radio" value="yes"/>
-            <label for="${i}yes">Yes</label>
-            <input id="${i}no" name="${i}" type="radio" value="no"/>
-            <label for="${i}no">No</label>
+
+                <label class="circle-radio" for="${i}yes">
+                    <input id="${i}yes" name="${name}" type="radio" value="yes">
+                    <span>Yes</span>
+                </label>
+                <label class="circle-radio" for="${i}no">
+                    <input id="${i}no" name="${name}" type="radio" value="no">
+                    <span>No</span>
+                </label>
+
         </fieldset>`
 
     } else if (e.type == "auto") {
         
-        formHtml += `<fieldset>
-            <legend>${e.q}</legend>
-            <input type="text" readonly> </input>
-        </fieldset>`
+        formHtml += `
+            ${e.q}
+            <input type="text" readonly name="${name}" class="auto">
+            <br>
+        `
 
     }
 }
 
 formHtml += `
-<button id="submit" onclick="">Submit</button>
+<button id="sendButton">Submit</button>
 </form></div>`
 
 feedback.insertAdjacentHTML("beforeend", formHtml);
 
-submit() {
-const ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json');
-let sequence = null;
-let heartbeatTimer = null;
+sendButton.addEventListener("click", submitForm);
 
-ws.onmessage = (event) => {
-  const payload = JSON.parse(event.data);
-  const { op, d, s, t } = payload;
+let canSubmit = true;
 
-  if (s) sequence = s;
+function submitForm(event) {
+    event.preventDefault();
 
-  switch (op) {
-    case 10: // Hello
-      const { heartbeat_interval } = d;
-      heartbeatTimer = setInterval(() => {
-        ws.send(JSON.stringify({ op: 1, d: sequence }));
-      }, heartbeat_interval);
+    if (!canSubmit) return;
+    canSubmit = false;
 
-      // Identify
-      ws.send(JSON.stringify({
-        op: 2,
-        d: {
-          token: 'YOUR_BOT_TOKEN',
-          intents: 513, // GUILDS (1) + GUILD_MESSAGES (512)
-          properties: { os: 'linux', browser: 'custom', device: 'custom' }
-        }
-      }));
-      break;
+    const incomplete = getIncompleteQuestions()
+    if (incomplete.length>0) {
+        canSubmit = true;
+        alert(`Form not complete. You still need to fill out ${incomplete[0]}`);
+        return
+    }
 
-    case 0: // Dispatch
-      if (t === 'MESSAGE_CREATE') {
-        console.log(`${d.author.username}: ${d.content}`);
-      }
-      break;
-  }
-};
+    const data = Object.fromEntries(
+        [...new FormData(feedbackForm).entries()]
+    );
+    sendData(data);
+}
 
-ws.onclose = () => clearInterval(heartbeatTimer);
+function getIncompleteQuestions() {
+    const form = document.getElementById("feedbackForm");
+    const formDataEntries = new FormData(form);
 
-	
-	https://discord.com/api/webhooks/1577645238556565564/v2PvQDa7DtnwLW2PMd6pG_WJenFexxSAmGwnqf_uqmwaLdECqMnxTB5LMX_l22CPVRje
+    return formData
+        .filter((question) => !question.optional)
+        .filter((question) => {
+            if (question.type === "auto") return false;
+
+            if (question.type === "text" || question.type === "longText") {
+                return !formDataEntries.get(question.q)?.trim();
+            }
+
+            return !formDataEntries.has(question.q);
+        })
+        .map((question) => question.q);
+}
+
+async function sendData(data) {
+    
+    const string = JSON.stringify(data);
+    console.log(string.length);
+
+	const webHookURL = "https://discord.com/api/webhooks/1577645238556565564/v2PvQDa7DtnwLW2PMd6pG_WJenFexxSAmGwnqf_uqmwaLdECqMnxTB5LMX_l22CPVRje"
+    
+    const response = await fetch(webHookURL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: string
+    });
+
+    canSubmit = true;
+
+    if (response.ok) {
+        feedback.innerHtml = "<p>Response submited</p>";
+    } else {
+        alert(`Response not submitted. status: ${response.status}`);
+    }
 }

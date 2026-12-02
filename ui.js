@@ -1,3 +1,4 @@
+import { clearTabs } from "./main.js";
 import { logError, vec3, Quad, loadImage } from "./utils.js";
 
 export class UiController {
@@ -251,7 +252,10 @@ export class UiController {
             const pauseTitle = new UiElement(pauseMenuScreen, "Game Paused", 2.5,0, 7,1);
 
             const resumeButton = new UiButton(pauseMenuScreen, "Resume", 3,2, 6,2);
-            resumeButton.action = () => { this.goToScreen(gameScreen); }
+            resumeButton.action = () => {
+                clearTabs();
+                this.goToScreen(gameScreen);
+            }
 
             const pauseSettingsButton = new UiButton(pauseMenuScreen, "Settings", 3,5, 6,1);
             pauseSettingsButton.action = () => { this.goToScreen(settingsScreen); }

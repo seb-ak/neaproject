@@ -67,7 +67,9 @@
     }
 
     .formContainer {
-      width: 100vw;
+      padding: 0;
+      margin: 0;
+      width: 90vw;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -160,6 +162,29 @@ input[type="text"]:focus-visible, textarea:focus-visible {
   outline-style: hidden;
 }
 
+
+button#sendButton {
+  cursor: pointer;
+  border: solid 3px var(--color);
+  background-color: var(--background-color);
+  color: var(--color);
+  margin-bottom: 5rem;
+}
+
+button#sendButton:active {
+  background-color: var(--color);
+  color: var(--background-color);
+}
+
+
+input.auto {
+  width: fit-content;
+  cursor: default;
+  user-select: none;
+}
+input[type="text"].auto:focus-visible {
+  outline: none;
+}
 
 
   </style>
