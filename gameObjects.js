@@ -729,7 +729,7 @@ export class Player extends physicsObject {
         }
 
         // start double jump
-        const canDoubleJump = !this.justJumped && this.hasDoubleJump 
+        const canDoubleJump = !this.justJumped && this.hasDoubleJump && !this.isOnFloor
         if (canDoubleJump && this.pressedInputs.jump.active) {
             this.hasDoubleJump = false;
 
