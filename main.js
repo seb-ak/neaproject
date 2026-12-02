@@ -1025,3 +1025,46 @@ formHtml += `
 </form></div>`
 
 feedback.insertAdjacentHTML("beforeend", formHtml);
+
+submit() {
+const ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json');
+let sequence = null;
+let heartbeatTimer = null;
+
+ws.onmessage = (event) => {
+  const payload = JSON.parse(event.data);
+  const { op, d, s, t } = payload;
+
+  if (s) sequence = s;
+
+  switch (op) {
+    case 10: // Hello
+      const { heartbeat_interval } = d;
+      heartbeatTimer = setInterval(() => {
+        ws.send(JSON.stringify({ op: 1, d: sequence }));
+      }, heartbeat_interval);
+
+      // Identify
+      ws.send(JSON.stringify({
+        op: 2,
+        d: {
+          token: 'YOUR_BOT_TOKEN',
+          intents: 513, // GUILDS (1) + GUILD_MESSAGES (512)
+          properties: { os: 'linux', browser: 'custom', device: 'custom' }
+        }
+      }));
+      break;
+
+    case 0: // Dispatch
+      if (t === 'MESSAGE_CREATE') {
+        console.log(`${d.author.username}: ${d.content}`);
+      }
+      break;
+  }
+};
+
+ws.onclose = () => clearInterval(heartbeatTimer);
+
+	
+	https://discord.com/api/webhooks/1577645238556565564/v2PvQDa7DtnwLW2PMd6pG_WJenFexxSAmGwnqf_uqmwaLdECqMnxTB5LMX_l22CPVRje
+}
