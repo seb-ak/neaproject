@@ -472,6 +472,8 @@ class Main {
             fpsAverage: 0,
         }
 
+        this.fpsLogBuffer = 5;
+
         this.loaded = false;
         this.loadingTime = 0;
 
@@ -564,6 +566,11 @@ class Main {
     }
 
     update(currentTime) {
+        
+        const paused = !(
+            this.ui.activeScreen == this.ui.gameScreen ||
+            this.ui.activeScreen == this.ui.deathScreen
+        );
 
         this.setColourCSS();
 
@@ -594,9 +601,12 @@ class Main {
                 this.frames = 0;
 
                 // stats
-                this.stats.fpsSum += Math.min(60, this.fps);
-                this.stats.fpsReadings++;
-                this.stats.fpsAverage = (this.stats.fpsSum / this.stats.fpsReadings).toFixed(2)
+                this.fpsLogBuffer--
+                if (this.fpsLogBuffer < 0 && !paused) {
+                    this.stats.fpsSum += Math.min(60, this.fps);
+                    this.stats.fpsReadings++;
+                    this.stats.fpsAverage = (this.stats.fpsSum / this.stats.fpsReadings).toFixed(2)
+                }
             }
         }
 
@@ -626,22 +636,15 @@ class Main {
             this.player.spawn(this.level[this.player.levelID]);
         }
 
-        if (this.player.killedBoss && (this.ui.activeScreen == this.ui.gameScreen || this.ui.activeScreen == this.ui.deathScreen)) {
+        if (this.player.killedBoss && this.ui.activeScreen != this.ui.endScreen) {
             this.ui.activeScreen = this.ui.endScreen
-            this.ui.endScreen.elements[1].text = `${this.stats.totaldeaths} Deaths`
+            this.ui.endScreen.elements[1].text = `${this.stats.totalDeaths} Deaths`
             this.ui.endScreen.elements[2].text = `${this.stats.time}`
             clearTabs()
             feedback.classList.toggle('hidden', false);
             feedback_tab.classList.toggle('tabActive', true);
         }
 
-
-        
-        const paused = !(
-            this.ui.activeScreen == this.ui.gameScreen ||
-            this.ui.activeScreen == this.ui.deathScreen ||
-            this.ui.activeScreen == this.ui.endScreen
-        );
         
         if (!paused && feedback_tab.classList.contains('tabActive')) this.ui.activeScreen = this.ui.pauseMenuScreen
 
@@ -670,14 +673,14 @@ class Main {
             // console.log(this.stats)
 
             if (feedbackForm) {
-                document.getElementsByName("Total Time played")[0].value = this.stats.rawTime
-                document.getElementsByName("Total Deaths")[0].value = this.stats.totalDeaths
-                document.getElementsByName("Per checkpoint data")[0].value = JSON.stringify(this.stats.checkpoint)
-                document.getElementsByName("Settings")[0].value = `Dithering:${this.stats.settings.dithering} 
-Colour:${this.stats.settings.colourScheme} 
-PerformanceMode:${this.stats.settings.performance}`
-                document.getElementsByName("Changed any setting")[0].value = this.stats.settingsChanged? "Yes":"No"
-                document.getElementsByName("Average FPS")[0].value = this.stats.fpsAverage
+                document.getElementById("Total Time played").value = this.stats.rawTime
+                document.getElementById("Total Deaths").value = this.stats.totalDeaths
+                document.getElementById("Per checkpoint data").value = JSON.stringify(this.stats.checkpoint)
+                document.getElementById("Settings").value = `Dithering:${this.stats.settings.dithering} 
+Colour:${this.stats.settings.colour} 
+PerformanceMode:${this.stats.settings.performanceMode}`
+                document.getElementById("Changed any setting").value = this.stats.settingsChanged? "Yes":"No"
+                document.getElementById("Average FPS").value = this.stats.fpsAverage
             }
         //
 
@@ -750,8 +753,96 @@ PerformanceMode:${this.stats.settings.performance}`
         }
 
 
+// levelSpecificHints
 
-        
+const hints = [
+
+`
+<li>use WASD/joystick to move</p>
+<li>use Space/A to jump</p>
+<li>hold S/down to crouch</p>
+<li>Hold jump to go higher</p>
+`,//0
+
+`
+<li>press jump in the air to double jump</p>
+<li>remember to hold jump to go higher</p>
+<li>double jump at the peak of holding jump for the most height</p>
+`,//1 double jump
+
+`
+<li>press dash in the air to dash in the direction you are moving</p>
+`,//2 dash
+
+`
+<li>dont touch the spikes</p>
+`, //3 dash 2
+
+`
+<li>hold crouch while running to slide</p>
+<li>you cant jump high whilst crouching but you can if your sliding</p>
+`, //4 slide
+
+`
+<li>run from the boss and try and find a portal to escape him</p>
+`, //5 boss
+
+`
+<li>find 2 keys to open the door to the last boss fight</p>
+`, //6 main area
+
+`
+<li>find 2 keys to open the door to the last boss fight</p>
+<li>some platforms move</p>
+<li>dont fall in the spikes</p>
+`,
+
+`
+<li>find 2 keys to open the door to the last boss fight</p>
+<li>some enemies follow you</p>
+<li>remember slide jumping</p>
+`,
+
+`
+<li>find 2 keys to open the door to the last boss fight</p>
+<li>dont touch enemies</p>
+
+`,
+
+`
+<li>find 2 keys to open the door to the last boss fight</p>
+<li>some enemies jump</p>
+
+`,
+
+`
+<li>find 2 keys to open the door to the last boss fight</p>
+
+`,
+
+`
+<li>dont get hit by the bosses hands</p>
+<li>damage the boss by jumping on flashing weakpoints</p>
+<li>damage the boss 3x to kill it</p>
+`,// 12 boss fight
+]
+if (paused) {
+    levelSpecificHints.innerHTML = `
+<h2>SEBS nea game.</h2>
+<p>play through the game then fill in the feedback form</p>
+<p>look down here for tips and hints</p>
+<br>
+<p>the game has 8 sections</p>
+<p>the last one is a bossfight</p>
+<p>the game has 8 sections</p>
+
+
+`
+} else {
+    levelSpecificHints.innerHTML = "HINTS<ul>" + hints[this.player.activeSpawn.object.id] + "</ul><br><br><br><br>"
+}
+
+//
 
         this.ui.tick(this.deltaTime)
         
@@ -875,6 +966,9 @@ let i = setInterval(()=>{
     clearInterval(i)
 })
 
+// window.addEventListener("beforeunload", (event) => {
+//     event.preventDefault();
+// });
 
 export function clearTabs() {
     for(const e of document.getElementsByClassName("container")) {
@@ -884,6 +978,8 @@ export function clearTabs() {
         e.classList.toggle('tabActive', false);
     }
 }
+hints.classList.toggle('hidden', false);
+hints_tab.classList.toggle('tabActive', true);
 
 hints_tab.addEventListener('click', () => {
     clearTabs()
@@ -968,7 +1064,7 @@ let formHtml = `<div class="formContainer"><form id="feedbackForm">`
 for (const e of formData) {
     const i = formData.indexOf(e);
     // const name = i;
-    const name = e.q;
+    const name = `q${i}`;
 
     if (e.type == "text") {
 
@@ -1040,7 +1136,7 @@ for (const e of formData) {
         
         formHtml += `
             ${e.q}
-            <input type="text" readonly name="${name}" class="auto">
+            <input type="text" readonly name="${name}" id="${e.q}" class="auto">
             <br>
         `
 
@@ -1081,27 +1177,31 @@ function getIncompleteQuestions() {
     const formDataEntries = new FormData(form);
 
     return formData
-        .filter((question) => !question.optional)
-        .filter((question) => {
+        .map((question, index) => ({ question, name: `q${index}` }))
+        .filter(({ question }) => !question.optional)
+        .filter(({ question, name }) => {
             if (question.type === "auto") return false;
 
             if (question.type === "text" || question.type === "longText") {
-                return !formDataEntries.get(question.q)?.trim();
+                return !formDataEntries.get(name)?.trim();
             }
 
-            return !formDataEntries.has(question.q);
+            return !formDataEntries.has(name);
         })
-        .map((question) => question.q);
+        .map(({ question }) => question.q);
 }
 
+let lastSubmittedString = ""
 async function sendData(data) {
-    
-    const string = JSON.stringify(data);
-    console.log(string.length);
 
-	const webHookURL = "https://discord.com/api/webhooks/1577645238556565564/v2PvQDa7DtnwLW2PMd6pG_WJenFexxSAmGwnqf_uqmwaLdECqMnxTB5LMX_l22CPVRje"
-    
-    const response = await fetch(webHookURL, {
+    const string = JSON.stringify(data)
+    if (string == lastSubmittedString) {
+        alert(`failed. already submitted`);
+        canSubmit = true;
+        return
+    }
+
+    const response = await fetch("https://discord-relay.seb03penguin.workers.dev", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: string
@@ -1110,7 +1210,8 @@ async function sendData(data) {
     canSubmit = true;
 
     if (response.ok) {
-        feedback.innerHtml = "<p>Response submited</p>";
+        lastSubmittedString = string
+        alert(`Response submitted`);
     } else {
         alert(`Response not submitted. status: ${response.status}`);
     }

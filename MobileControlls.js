@@ -82,11 +82,6 @@ class MobileControlls {
         font-size: 4vmin;
     }
 
-    #btnA:active, #btnB:active {
-        background: var(--color);
-        color: var(--background-color);
-    }
-
     #btnA {
         right: -10vmin;
     }
@@ -125,7 +120,7 @@ class MobileControlls {
         margin-top: 2.8vmin;
     }
 
-    #select:active, #start:active {
+    #btnA.touchActive, #btnB.touchActive, #select.touchActive, #start.touchActive {
         background: var(--color);
         color: var(--background-color);
     }
@@ -207,38 +202,52 @@ class MobileControlls {
 
 
         this.joyActive = false
+        this.joystickTouchId = null;
 
         this.joystick = document.getElementById("joystick");
         this.knob = document.getElementById("joystick-knob");
     
-        this.joystick.addEventListener("touchstart", e => { this.joyActive = true; this.joyMove(e); }, {passive:false});
-        this.joystick.addEventListener("touchmove", e => { this.joyActive = true; this.joyMove(e); }, {passive:false});
-        this.joystick.addEventListener("touchend", e => { this.joyActive = false; this.resetVirtualKeys(); }, {passive:false});
+        this.joystick.addEventListener("touchstart", e => {
+            if (this.joyActive) return;
+            this.joystickTouchId = e.changedTouches[0].identifier;
+            this.joyActive = true;
+            this.joyMove(e);
+        }, {passive:false});
+        this.joystick.addEventListener("touchmove", e => { this.joyMove(e); }, {passive:false});
+
+        const endJoystickTouch = e => {
+            if (![...e.changedTouches].some(touch => touch.identifier === this.joystickTouchId)) return;
+            this.joyActive = false;
+            this.joystickTouchId = null;
+            this.resetVirtualKeys();
+        };
+        this.joystick.addEventListener("touchend", endJoystickTouch, {passive:false});
+        this.joystick.addEventListener("touchcancel", endJoystickTouch, {passive:false});
         // this.joystick.addEventListener("mousedown", e => { this.joyActive = true; this.joyMove(e); });
         // window.addEventListener("mousemove", e => { if (this.joyActive) this.joyMove(e); });
         // window.addEventListener("mouseup", e => { if (this.joyActive) { this.joyActive = false; this.knob.style.left="8vw"; this.knob.style.top="8vw"; this.resetVirtualKeys(); } });
         
         // A button
-        document.getElementById("btnA").addEventListener("touchstart", e => { this.simulateKeyDown("Space"); }, {passive:false});
-        document.getElementById("btnA").addEventListener("touchend", e => { this.simulateKeyUp("Space"); }, {passive:false});
+        document.getElementById("btnA").addEventListener("touchstart", e => { this.simulateKeyDown("Space"); document.getElementById("btnA").classList.toggle("touchActive",true); }, {passive:false});
+        document.getElementById("btnA").addEventListener("touchend", e => { this.simulateKeyUp("Space"); document.getElementById("btnA").classList.toggle("touchActive",false); }, {passive:false});
         // document.getElementById("btnA").addEventListener("mousedown", e => { this.simulateKeyDown("Space"); });
         // document.getElementById("btnA").addEventListener("mouseup", e => { this.simulateKeyUp("Space"); });
     
         // B button
-        document.getElementById("btnB").addEventListener("touchstart", e => { this.simulateKeyDown("Shift"); }, {passive:false});
-        document.getElementById("btnB").addEventListener("touchend", e => { this.simulateKeyUp("Shift"); }, {passive:false});
+        document.getElementById("btnB").addEventListener("touchstart", e => { this.simulateKeyDown("ShiftLeft"); document.getElementById("btnB").classList.toggle("touchActive",true); }, {passive:false});
+        document.getElementById("btnB").addEventListener("touchend", e => { this.simulateKeyUp("ShiftLeft"); document.getElementById("btnB").classList.toggle("touchActive",false); }, {passive:false});
         // document.getElementById("btnB").addEventListener("mousedown", e => { this.simulateKeyDown("Space"); });
         // document.getElementById("btnB").addEventListener("mouseup", e => { this.simulateKeyUp("Space"); });
     
         // SELECT button
-        document.getElementById("select").addEventListener("touchstart", e => { this.simulateKeyDown("KeyE"); }, {passive:false});
-        document.getElementById("select").addEventListener("touchend", e => { this.simulateKeyUp("KeyE"); }, {passive:false});
+        document.getElementById("select").addEventListener("touchstart", e => { this.simulateKeyDown("KeyE"); document.getElementById("select").classList.toggle("touchActive",true); }, {passive:false});
+        document.getElementById("select").addEventListener("touchend", e => { this.simulateKeyUp("KeyE"); document.getElementById("select").classList.toggle("touchActive",false); }, {passive:false});
         // document.getElementById("select").addEventListener("mousedown", e => { this.simulateKeyDown("KeyE"); });
         // document.getElementById("select").addEventListener("mouseup", e => { this.simulateKeyUp("KeyE"); });
     
         // START button
-        document.getElementById("start").addEventListener("touchstart", e => { this.simulateKeyDown("Escape"); }, {passive:false});
-        document.getElementById("start").addEventListener("touchend", e => { this.simulateKeyUp("Escape"); }, {passive:false});
+        document.getElementById("start").addEventListener("touchstart", e => { this.simulateKeyDown("Escape"); document.getElementById("start").classList.toggle("touchActive",true); }, {passive:false});
+        document.getElementById("start").addEventListener("touchend", e => { this.simulateKeyUp("Escape"); document.getElementById("start").classList.toggle("touchActive",false); }, {passive:false});
         // document.getElementById("start").addEventListener("mousedown", e => { this.simulateKeyDown("Escape"); });
         // document.getElementById("start").addEventListener("mouseup", e => { this.simulateKeyUp("Escape"); });
 
@@ -301,8 +310,12 @@ class MobileControlls {
         
         this.knob.style.backgroundColor = "var(--color)";
         
-        let touch = e.touches ? e.touches[0] : e;
-        let rect = joystick.getBoundingClientRect();
+        const touch = e.touches
+            ? [...e.touches].find(touch => touch.identifier === this.joystickTouchId)
+            : e;
+        if (!touch) return;
+
+        let rect = this.joystick.getBoundingClientRect();
         let dx = touch.clientX - (rect.left + rect.width / 2);
         let dy = touch.clientY - (rect.top + rect.height / 2);
     

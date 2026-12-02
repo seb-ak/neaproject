@@ -1,5 +1,5 @@
 import { clearTabs } from "./main.js";
-import { logError, vec3, Quad, loadImage } from "./utils.js";
+import { logError, vec3, Quad, loadImage, isTextInput } from "./utils.js";
 
 export class UiController {
 
@@ -46,6 +46,7 @@ export class UiController {
     }
 
     keyDown(event) {
+        if (isTextInput(event.target)) return;
         
         // random colours //
         // if (event.code === "KeyC") {
@@ -253,7 +254,11 @@ export class UiController {
 
             const resumeButton = new UiButton(pauseMenuScreen, "Resume", 3,2, 6,2);
             resumeButton.action = () => {
-                clearTabs();
+                if (feedback_tab.classList.contains('tabActive')) {
+                    clearTabs();
+                    hints.classList.toggle('hidden', false);
+                    hints_tab.classList.toggle('tabActive', true);
+                }
                 this.goToScreen(gameScreen);
             }
 

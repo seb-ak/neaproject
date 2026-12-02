@@ -10,6 +10,12 @@ export function clearLog() {
     document.getElementById("console").replaceChildren(p);
 }
 
+export function isTextInput(target) {
+    return target instanceof Element && target.closest(
+        'input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], textarea, [contenteditable]:not([contenteditable="false"])'
+    ) !== null;
+}
+
 
 export class vec3 {
     constructor(x=0, y=0, z=0) {
