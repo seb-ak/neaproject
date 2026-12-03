@@ -919,8 +919,8 @@ export class Player extends physicsObject {
 
         const itemText = {
             doubleJump: "tap JUMP in the air to double jump",
-            dash: "tap SHIFT in the air to dash",
-            slide: "Hold crouch whilst running to slide, also jump when sliding",
+            dash: "tap Dash in the air to dash",
+            slide: "CROUCH while running to slide, also jump when sliding",
             // slideAttack: "",
             // slamAttack: "",
             hat: "Wow nice hat",
@@ -1441,7 +1441,7 @@ export class Interactable extends gameObject {
         if (player.levelID != this.levelID) return;
         if (distance > this.interactDistance) return;
 
-        player.bottomText = (this.id == 120? "press E to interact":"press E to pickup")
+        player.bottomText = (this.id == 120? "INTERACT button":"INTERACT to pickup")
         player.bottomTextTime = player.bottomTextMaxTime - 0.1
 
         const selectHoldTime = player.selectHoldTime;
@@ -1580,7 +1580,7 @@ export class Portal extends gameObject {
         if (player.levelID != this.levelID) return;
         if (distance > this.interactDistance) return;
 
-        player.bottomText = "press E to teleport"
+        player.bottomText = "INTERACT to teleport"
         player.bottomTextTime = player.bottomTextMaxTime - 0.1
 
         const selectHoldTime = player.selectHoldTime

@@ -833,20 +833,24 @@ const hints = [
 ]
 if (paused) {
     levelSpecificHints.innerHTML = `
-<h1>READ THIS FIRST</h1>
-<h2>thanks for playing SEBS nea game</h2>
-<p>play through the game then fill in the feedback form</p>
-<p>if you get confused or stuck look down here for tips and hints</p>
-<br>
-<p>you unlock new abilities while playing</p>
-<p>the game has 8 sections</p>
-<p>the last one is a bossfight</p>
-<br>
-<p>it should take 10-30 mins to complete the whole game</p>
+    
+      <h1>READ THIS FIRST</h1>
+      <h2>If you get stuck look here for hints</h2>
+      
+      how the game works
+      <ul>
+        <li>you unlock new abilities while playing</li>
+        <li>the game has 8 sections</li>
+        <li>the last one is a bossfight</li>
+      </ul>
+
+      <h3>It should take 10-30 mins to complete the whole game</h3>
+      <h3>after playing fill out the feedback form (bottom right)</h3>
+      <h3>thanks for playing SEBS nea game</h3>
 
 `
 } else {
-    levelSpecificHints.innerHTML = "HINTS<ul>" + hints[this.player.activeSpawn.object.id] + "</ul><br><br><br><br>"
+    levelSpecificHints.innerHTML = "<h2>HINTS</h2><ul>" + hints[this.player.activeSpawn.object.id] + "</ul><br><br><br><br>"
 }
 
 //

@@ -314,9 +314,9 @@ export class UiController {
             this.topText.topText = true;
 
             this.bottomText = new UiElement(gameScreen, "", 3.5,7.9, 5,0.7);
-            this.bottomText.borderBrightness = 0.5;
+            this.bottomText.borderBrightness = 0.45;
             this.bottomText.textSize = 0.5;
-            this.bottomText.textOffsetY = 4
+            this.bottomText.textOffsetY = 5
             this.bottomText.bottomText = true;
 
             gameScreen.backAction = () => { this.goToScreen(pauseMenuScreen); }
