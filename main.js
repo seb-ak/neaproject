@@ -470,6 +470,7 @@ class Main {
             fpsSum: 0,
             fpsReadings: 0,
             fpsAverage: 0,
+			usedTouchScreen: false,
         }
 
         this.fpsLogBuffer = 5;
@@ -672,6 +673,11 @@ class Main {
             // if (this.player.activeSpawn.object.id > this.stats.checkpoint) this.stats.checkpoint = this.player.activeSpawn.object.id;
             // console.log(this.stats)
 
+
+		    document.addEventListener("touchstart", e => {
+                this.stats.usedTouchScreen = true;
+            }, {passive:false});
+	
             if (feedbackForm) {
                 document.getElementById("Total Time played").value = this.stats.rawTime
                 document.getElementById("Total Deaths").value = this.stats.totalDeaths
@@ -681,7 +687,8 @@ Colour:${this.stats.settings.colour}
 PerformanceMode:${this.stats.settings.performanceMode}`
                 document.getElementById("Changed any setting").value = this.stats.settingsChanged? "Yes":"No"
                 document.getElementById("Average FPS").value = this.stats.fpsAverage
-            }
+                document.getElementById("Used Touchscreen").value = this.stats.usedTouchScreen? "Yes":"No"
+			}
         //
 
 
@@ -1056,6 +1063,7 @@ const formData = [
 {q:"Settings",type:"auto"},
 {q:"Changed any setting",type:"auto"},
 {q:"Average FPS",type:"auto"},
+{q:"Used Touchscreen",type:"auto"},
 
 
 ]
@@ -1194,7 +1202,8 @@ function getIncompleteQuestions() {
 let lastSubmittedString = ""
 async function sendData(data) {
 
-    const string = JSON.stringify(data)
+    const string = JSON.stringify(data).replaceAll(`"`,``);
+	
     if (string == lastSubmittedString) {
         alert(`failed. already submitted`);
         canSubmit = true;
