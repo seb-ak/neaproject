@@ -493,7 +493,7 @@ export class Player extends physicsObject {
 
         if (this.startingSpawnpoint == 0) {
             this.topTextTime = 0
-            this.topText = "Hold jump to jump higher.  Tap for less height.  S to crouch"
+            this.topText = "Hold JUMP to go higher. Tap JUMP for less height"
             this.topTextMaxTime = 30
         }
         if (this.startingSpawnpoint > 1) this.unlocks.doubleJump = true
