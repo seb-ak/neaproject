@@ -765,9 +765,7 @@ PerformanceMode:${this.stats.settings.performanceMode}`
 const hints = [
 
 `
-<li>use WASD/joystick to move</p>
-<li>use Space/A to jump</p>
-<li>hold S/down to crouch</p>
+<li>Tap jump to do a small jump</p>
 <li>Hold jump to go higher</p>
 `,//0
 
@@ -835,14 +833,16 @@ const hints = [
 ]
 if (paused) {
     levelSpecificHints.innerHTML = `
-<h2>SEBS nea game.</h2>
+<h1>READ THIS FIRST</h1>
+<h2>thanks for playing SEBS nea game</h2>
 <p>play through the game then fill in the feedback form</p>
-<p>look down here for tips and hints</p>
+<p>if you get confused or stuck look down here for tips and hints</p>
 <br>
+<p>you unlock new abilities while playing</p>
 <p>the game has 8 sections</p>
 <p>the last one is a bossfight</p>
-<p>the game has 8 sections</p>
-
+<br>
+<p>it should take 10-30 mins to complete the whole game</p>
 
 `
 } else {
