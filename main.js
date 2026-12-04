@@ -1206,7 +1206,7 @@ function getIncompleteQuestions() {
 let lastSubmittedString = ""
 async function sendData(data) {
 
-    const string = JSON.stringify(data).replaceAll(`"`,``);
+    const string = JSON.stringify(data);
 	
     if (string == lastSubmittedString) {
         alert(`failed. already submitted`);
