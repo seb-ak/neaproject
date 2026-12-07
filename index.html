@@ -11,7 +11,12 @@
     :root {
       --background-color: #22272E;
       --color: #ADBAC7;
-      --scale: 1;
+    --scale: max(1,
+      min(
+        round(down, 100vw / 384px, 1),
+        round(down, 100vh / 288px, 1)
+      )
+    )
     }
     body {
       background-color: var(--background-color);
@@ -60,11 +65,16 @@
     left:0;
     bottom:0;
   }
-  :root {
-    --scale: 3;
-  }
   .container {
     width: 100rem
+  }
+  :root {
+    --scale: max(1,
+      min(
+        round(down, calc(100vw - 20rem) / 384px, 1),
+        round(down, 100vh / 288px, 1)
+      )
+    )
   }
 }
 
@@ -259,6 +269,8 @@ input[type="text"].auto:focus-visible {
       <li>E to interact</li>
       <li>Escape to pause game</li>
     </ul>
+
+    <h1>Please Remember to give feedback</h1>
   
     <!-- all hints
     <ul>

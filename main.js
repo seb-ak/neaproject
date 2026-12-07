@@ -785,7 +785,7 @@ const hints = [
 
 `
 <li>hold crouch while running to slide</p>
-<li>you cant jump high whilst crouching but you can if your sliding</p>
+<li>you can jump high when sliding</p>
 `, //4 slide
 
 `
