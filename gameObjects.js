@@ -1,4 +1,4 @@
-import { logError, vec3, Quad, loadImage } from "./utils.js";
+import { logError, vec3, Quad, loadImage, isTextInput } from "./utils.js";
 
 export class gameObject {
     constructor(location) {
@@ -384,6 +384,7 @@ export class Player extends physicsObject {
             select:{keys:["KeyE","Enter"],active:false},
         }
         document.addEventListener("keydown", (event) => {
+            if (isTextInput(event.target)) return;
             for (const input of Object.values(this.pressedInputs)) {
                 const key = event.code;
                 if ( input.keys.includes(key) ) input.active = true;
@@ -453,7 +454,7 @@ export class Player extends physicsObject {
         this.hasDoubleJump = true;
         this.doubleJumpForce = 17;
 
-        this.startSlideSpeed = this.maxVel.x - 0.4
+        this.startSlideSpeed = this.maxVel.x - 0.5
 
         this.inBossFight = false;
 
@@ -492,12 +493,12 @@ export class Player extends physicsObject {
 
         if (this.startingSpawnpoint == 0) {
             this.topTextTime = 0
-            this.topText = "Hold jump to jump higher.  Tap for less height.  S to crouch"
+            this.topText = "Hold JUMP to go higher. Tap JUMP for less height"
             this.topTextMaxTime = 30
         }
         if (this.startingSpawnpoint > 1) this.unlocks.doubleJump = true
         if (this.startingSpawnpoint > 2) this.unlocks.dash = true
-        if (this.startingSpawnpoint > 3) this.unlocks.slide = true
+        if (this.startingSpawnpoint > 4) this.unlocks.slide = true
         
     }
     
@@ -697,7 +698,10 @@ export class Player extends physicsObject {
         }
         
         if (!this.pressedInputs.jump.active) {
-            this.justJumped = false
+            this.justJumped = false;
+        }
+        if (!this.pressedInputs.dash.active) {
+            this.justDashed = false;
         }
 
         /////////////////
@@ -729,9 +733,10 @@ export class Player extends physicsObject {
         }
 
         // start double jump
-        const canDoubleJump = !this.justJumped && this.hasDoubleJump 
+        const canDoubleJump = !this.justJumped && this.hasDoubleJump && !this.isOnFloor
         if (canDoubleJump && this.pressedInputs.jump.active) {
             this.hasDoubleJump = false;
+            this.justJumped = true;
 
             if (this.canDash && !this.isCrouching) {
                 this.canDash = false;
@@ -757,17 +762,15 @@ export class Player extends physicsObject {
 
             this.dashFacingVector = dashVec.normalise()
 
-            if (this.canDash && !this.isCrouching) {
+            if (this.canDash && !this.justDashed && !this.isCrouching) {
                 this.canDash = false;
                 this.jumpTime = 0;
 
-                if (this.dashFacingVector.y == 0) { // sideways
-
-                    if (this.unlocks.dash) {
-                        this.isDashing = true;
-                        const dashVector = this.dashFacingVector.mult(this.dashForce);
-                        this.velocity = dashVector;
-                    }
+                if (this.unlocks.dash) {
+                    this.justDashed = true;
+                    this.isDashing = true;
+                    const dashVector = this.dashFacingVector.mult(this.dashForce);
+                    this.velocity = dashVector;
                 }
             }
 
@@ -915,9 +918,9 @@ export class Player extends physicsObject {
         }
 
         const itemText = {
-            doubleJump: "Hold UP and tap JUMP in the air",
-            dash: "Hold LEFT or RIGHT and tap JUMP in the air",
-            slide: "Hold crouch whilst running to slide, also jump when sliding",
+            doubleJump: "tap JUMP in the air to double jump",
+            dash: "tap Dash in the air to dash",
+            slide: "CROUCH while running to slide, also jump when sliding",
             // slideAttack: "",
             // slamAttack: "",
             hat: "Wow nice hat",
@@ -1438,7 +1441,7 @@ export class Interactable extends gameObject {
         if (player.levelID != this.levelID) return;
         if (distance > this.interactDistance) return;
 
-        player.bottomText = (this.id == 120? "press E to interact":"press E to pickup")
+        player.bottomText = (this.id == 120? "INTERACT button":"INTERACT to pickup")
         player.bottomTextTime = player.bottomTextMaxTime - 0.1
 
         const selectHoldTime = player.selectHoldTime;
@@ -1577,7 +1580,7 @@ export class Portal extends gameObject {
         if (player.levelID != this.levelID) return;
         if (distance > this.interactDistance) return;
 
-        player.bottomText = "press E to teleport"
+        player.bottomText = "INTERACT to teleport"
         player.bottomTextTime = player.bottomTextMaxTime - 0.1
 
         const selectHoldTime = player.selectHoldTime
