@@ -1050,7 +1050,7 @@ const formData = [
 
 {q:"What should I call the game - optional",type:"text",optional:true},
 
-{q:"What bugs/glitches have you found. If so, what did you do to cause it",type:"longText"},
+{q:"What bugs/glitches have you found. If so, what did you do to cause it - optional",type:"longText",optional:true},
 
 {q:"How much fun did you have playing",type:"range",range:["Really boring","Lots of fun"]},
 
@@ -1082,14 +1082,14 @@ for (const e of formData) {
 
         formHtml += `<fieldset>
             <legend>${e.q}</legend>
-            <input type="text" maxLength="20" name="${name}">
+            <input type="text" maxLength="100" name="${name}">
         </fieldset>`
 
     } else if (e.type == "longText") {
 
         formHtml += `<fieldset>
             <legend>${e.q}</legend>
-            <textarea maxLength="200" name="${name}"></textarea>
+            <textarea maxLength="500" name="${name}"></textarea>
         </fieldset>`
 
     } else if (e.type == "range") {
@@ -1181,6 +1181,7 @@ function submitForm(event) {
     const data = Object.fromEntries(
         [...new FormData(feedbackForm).entries()]
     );
+
     sendData(data);
 }
 
@@ -1214,18 +1215,51 @@ async function sendData(data) {
         return
     }
 
-    const response = await fetch("https://discord-relay.seb03penguin.workers.dev", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: string
-    });
+    try {
+        const entries = Object.entries(data);
+        const firstEntry = entries[0];
+        const chunks = [];
+        let chunk = firstEntry ? { [firstEntry[0]]: firstEntry[1] } : {};
 
-    canSubmit = true;
+        if (JSON.stringify(chunk).length > 1900) {
+            throw new Error("The first question exceeds the 1900 character limit.");
+        }
 
-    if (response.ok) {
+        for (const [key, value] of entries.slice(1)) {
+            const candidate = { ...chunk, [key]: value };
+            if (JSON.stringify(candidate).length > 1900) {
+                chunks.push(chunk);
+                chunk = firstEntry ? { [firstEntry[0]]: firstEntry[1] } : {};
+                const nextCandidate = { ...chunk, [key]: value };
+                if (JSON.stringify(nextCandidate).length > 1900) {
+                    throw new Error(`The answer for ${key} exceeds the 1900 character limit.`);
+                }
+                chunk = nextCandidate;
+            } else {
+                chunk = candidate;
+            }
+        }
+        if (entries.length > 0) chunks.push(chunk);
+
+        for (const part of chunks) {
+            const response = await fetch("https://discord-relay.seb03penguin.workers.dev", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(part)
+            });
+
+            if (!response.ok) {
+                alert(`Response not submitted. status: ${response.status}`);
+                return;
+            }
+        }
+
         lastSubmittedString = string
         alert(`Response submitted`);
-    } else {
-        alert(`Response not submitted. status: ${response.status}`);
+    } catch (error) {
+        console.error("Failed to submit response:", error);
+        alert(`Response not submitted: ${error.message}`);
+    } finally {
+        canSubmit = true;
     }
 }
