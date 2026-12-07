@@ -124,14 +124,17 @@ export class UiController {
         if (!event.touches) {
             this.mouse.x = event.offsetX;
             this.mouse.y = event.offsetY;
-            return
-        }
-        for (const touch of event.touches) {
+        } else {
+            const touch = event.touches[0] || event.changedTouches?.[0];
+            if (!touch) return;
             const rect = this.gameWindow.getBoundingClientRect();
             this.mouse.x = touch.clientX - rect.left;
             this.mouse.y = touch.clientY - rect.top;
-            return
         }
+
+        const rect = this.gameWindow.getBoundingClientRect();
+        this.mouse.x = this.mouse.x * (this.gameWindow.width / rect.width);
+        this.mouse.y = this.mouse.y * (this.gameWindow.height / rect.height);
     }
 
     mouseDown(event) { this.mouse.down = true; this.mouse.isFirstEvent = true; }

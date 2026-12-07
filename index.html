@@ -11,6 +11,7 @@
     :root {
       --background-color: #22272E;
       --color: #ADBAC7;
+      --scale: 1;
     }
     body {
       background-color: var(--background-color);
@@ -21,13 +22,14 @@
       min-height: 100vh;
     }
     #gameCanvas {
-      width: calc(192px * 2);
-      height: calc(144px * 2);
+      width: calc(384px * var(--scale));
+      height: calc(288px * var(--scale));
       image-rendering: pixelated;
       display: block;
       margin: auto;
     }
     .container {
+      background-color: red;
       max-height: 50vh;
       /* display: flex;
       flex-direction: row; */
@@ -40,6 +42,31 @@
       flex-direction: row;
       width: 100vw;
     }
+
+
+@media (orientation: landscape) {
+  body {
+    display: flex;
+    flex-direction: row;
+  }
+  #console {
+    position: fixed;
+    left:0;
+    bottom:0;
+  }
+  :root {
+    --scale: 2;
+  }
+  /* #gameCanvas {
+    position: fixed;
+    left: 0;
+  }
+  .container {
+      max-height: 50vh;
+      display: flex;
+      flex-direction: row;
+  } */
+}
 
     .tab {
       color: var(--color);
@@ -74,6 +101,8 @@
       justify-content: center;
       align-items: center;
     }
+
+
 
     form {
       display: flex;
