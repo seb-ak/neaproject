@@ -673,6 +673,7 @@ class Main {
             // if (this.player.activeSpawn.object.id > this.stats.checkpoint) this.stats.checkpoint = this.player.activeSpawn.object.id;
             // console.log(this.stats)
 
+            this.stats.killedBoss = this.player.killedBoss
 
 		    document.addEventListener("touchstart", e => {
                 this.stats.usedTouchScreen = true;
@@ -688,6 +689,7 @@ PerformanceMode:${this.stats.settings.performanceMode}`
                 document.getElementById("Changed any setting").value = this.stats.settingsChanged? "Yes":"No"
                 document.getElementById("Average FPS").value = this.stats.fpsAverage
                 document.getElementById("Used Touchscreen").value = this.stats.usedTouchScreen? "Yes":"No"
+                document.getElementById("Killed Boss").value = this.stats.killedBoss? "Yes":"No"
 			}
         //
 
@@ -832,25 +834,9 @@ const hints = [
 `,// 12 boss fight
 ]
 if (paused) {
-    levelSpecificHints.innerHTML = `
-    
-      <h1>READ THIS FIRST</h1>
-      <h2>If you get stuck look here for hints</h2>
-      
-      how the game works
-      <ul>
-        <li>you unlock new abilities while playing</li>
-        <li>the game has 8 sections</li>
-        <li>the last one is a bossfight</li>
-      </ul>
-
-      <h3>It should take 10-30 mins to complete the whole game</h3>
-      <h3>after playing fill out the feedback form (bottom right)</h3>
-      <h3>thanks for playing SEBS nea game</h3>
-
-`
+    levelSpecificHints.innerHTML = defaultLevelSpecificHints
 } else {
-    levelSpecificHints.innerHTML = "<h2>HINTS</h2><ul>" + hints[this.player.activeSpawn.object.id] + "</ul><br><br><br><br>"
+    levelSpecificHints.innerHTML = "<h1>HINTS</h1><ul id='hintsList'>" + hints[this.player.activeSpawn.object.id] + "</ul><br><br>"
 }
 
 //
@@ -971,11 +957,20 @@ if (paused) {
 }
 
 let main;
-let i = setInterval(()=>{
-    if (!document.hasFocus()) return
-    main = new Main();
-    clearInterval(i)
-})
+function startGame() {
+    let i = setInterval(()=>{
+        if (!document.hasFocus()) return
+        
+        gameCanvas.style.display = "block"
+        document.getElementById("console").style.display = "block"
+        
+        main = new Main();
+        clearInterval(i)
+    })
+}
+gameCanvas.style.display = "none"
+document.getElementById("console").style.display = "none"
+startGameButton.addEventListener("click", startGame)
 
 // window.addEventListener("beforeunload", (event) => {
 //     event.preventDefault();
@@ -1011,7 +1006,9 @@ feedback_tab.addEventListener('click', () => {
 });
 
 
-
+const defaultLevelSpecificHints = levelSpecificHints.innerHTML.replace(
+    '<button id="startGameButton">Start the Game</button>',''
+)
 
 
 const formData = [
@@ -1068,33 +1065,43 @@ const formData = [
 {q:"Changed any setting",type:"auto"},
 {q:"Average FPS",type:"auto"},
 {q:"Used Touchscreen",type:"auto"},
+{q:"Killed Boss",type:"auto"},
+
+{q:"Your Age",type:"age",insertLocation:2},
+
 
 
 ]
-let formHtml = `<div class="formContainer"><form id="feedbackForm">`
+let formHtml = [`<div class="formContainer"><form id="feedbackForm">`]
 
 for (const e of formData) {
     const i = formData.indexOf(e);
     // const name = i;
     const name = `q${i}`;
+    let newHtml = ``
 
     if (e.type == "text") {
-
-        formHtml += `<fieldset>
+        
+        newHtml = `
+        <fieldset>
             <legend>${e.q}</legend>
             <input type="text" maxLength="100" name="${name}">
-        </fieldset>`
+        </fieldset>
+        `
 
     } else if (e.type == "longText") {
-
-        formHtml += `<fieldset>
+        
+        newHtml = `
+        <fieldset>
             <legend>${e.q}</legend>
             <textarea maxLength="500" name="${name}"></textarea>
-        </fieldset>`
+        </fieldset>
+        `
 
     } else if (e.type == "range") {
-
-        formHtml += `<fieldset>
+        
+        newHtml = `
+        <fieldset>
             <legend>${e.q}</legend>
             <div id="flex">
                 <label id="left">${e.range[0]}</label>
@@ -1126,40 +1133,59 @@ for (const e of formData) {
                     <span>5</span>
                 </label>
             </div>
-        </fieldset>`
+        </fieldset>
+        `
 
     } else if (e.type == "yesNo") {
-
-        formHtml += `<fieldset>
+        
+        newHtml = `
+        <fieldset>
             <legend>${e.q}</legend>
 
-                <label class="circle-radio" for="${i}yes">
-                    <input id="${i}yes" name="${name}" type="radio" value="yes">
-                    <span>Yes</span>
-                </label>
-                <label class="circle-radio" for="${i}no">
-                    <input id="${i}no" name="${name}" type="radio" value="no">
-                    <span>No</span>
-                </label>
+            <label class="circle-radio" for="${i}yes">
+                <input id="${i}yes" name="${name}" type="radio" value="yes">
+                <span>Yes</span>
+            </label>
+            <label class="circle-radio" for="${i}no">
+                <input id="${i}no" name="${name}" type="radio" value="no">
+                <span>No</span>
+            </label>
 
-        </fieldset>`
+        </fieldset>
+        `
 
     } else if (e.type == "auto") {
         
-        formHtml += `
+        newHtml = `
             ${e.q}
             <input type="text" readonly name="${name}" id="${e.q}" class="auto">
             <br>
         `
 
+    } else if (e.type == "age") {
+        
+        newHtml = `
+        <fieldset>
+            <legend>${e.q}</legend>
+            <input id="age_input" type="text" maxLength="2" name="${name}">
+        </fieldset>
+        `
+
+    }
+
+    if (e.insertLocation != undefined) {
+        formHtml.splice(e.insertLocation, 0, newHtml);
+    } else {
+        formHtml.push(newHtml);
     }
 }
 
-formHtml += `
-<button id="sendButton">Submit</button>
-</form></div>`
+formHtml.push(`
+    <button id="sendButton">Submit</button>
+    </form></div>
+`)
 
-feedback.insertAdjacentHTML("beforeend", formHtml);
+feedback.insertAdjacentHTML("beforeend", formHtml.join(''));
 
 sendButton.addEventListener("click", submitForm);
 
@@ -1194,6 +1220,17 @@ function getIncompleteQuestions() {
         .filter(({ question }) => !question.optional)
         .filter(({ question, name }) => {
             if (question.type === "auto") return false;
+
+            if (question.type === "age") {
+                const age = parseInt(formDataEntries.get(name)?.trim())
+                if (isNaN(age) || age <= 0) {
+                    document.getElementById("age_input").value = '';
+                    return true;
+                } else {
+                    document.getElementById("age_input").value = age;
+                    return false;
+                }
+            }
 
             if (question.type === "text" || question.type === "longText") {
                 return !formDataEntries.get(name)?.trim();
@@ -1261,5 +1298,33 @@ async function sendData(data) {
         alert(`Response not submitted: ${error.message}`);
     } finally {
         canSubmit = true;
+    }
+}
+
+
+{
+    const colours = [
+        { dark: {r:5, g:28, b:12}, light: {r:51, g:255, b:102}},
+        { dark: {r:43, g:27, b:61}, light: {r:246, g:240, b:207}},
+        { dark: {r:0, g:0, b:0}, light: {r:255, g:255, b:255}},
+        { dark: {r:42, g:12, b:64}, light: {r:118, g: 146, b:249}},
+        { dark: {r:174, g:108, b:25}, light: {r:101, g:62, b:60}},
+        { dark: {r:99, g:222, b:165}, light: {r:222, g: 103, b:99}},
+    ]
+
+    const settings = localStorage.getItem('settings');
+    if (settings) {
+        const savedSettings = JSON.parse(settings);
+
+        if (!Number.isInteger(savedSettings.colourScheme) || savedSettings.colourScheme < 0 || savedSettings.colourScheme >= colours.length) {
+            savedSettings.colourScheme = 0;
+        }
+        
+        const colour = colours[savedSettings.colourScheme];
+        const dark = `rgb(${colour.dark.r}, ${colour.dark.g}, ${colour.dark.b})`;
+        const light = `rgb(${colour.light.r}, ${colour.light.g}, ${colour.light.b})`;
+    
+        document.documentElement.style.setProperty('--background-color', savedSettings.dithering ? dark : "#22272E");
+        document.documentElement.style.setProperty('--color', savedSettings.dithering ? light : "#ADBAC7");
     }
 }

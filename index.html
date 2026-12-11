@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-  <title>SEBS nea game</title>
+  <title>SEB's NEA game</title>
 
   <style>
     :root {
@@ -46,8 +46,12 @@
       display: flex;
       flex-direction: row;
       width: 100vw;
+      padding-right: 1rem;
     }
-
+    
+  #console {
+    margin-left: 1rem;
+  }
 
 @media (orientation: landscape) {
   body {
@@ -206,7 +210,7 @@ input[type="text"]:focus-visible, textarea:focus-visible {
 }
 
 
-button#sendButton {
+button#sendButton, #startGameButton {
   cursor: pointer;
   border: solid 3px var(--color);
   background-color: var(--background-color);
@@ -214,10 +218,11 @@ button#sendButton {
   margin-bottom: 5rem;
 }
 
-button#sendButton:active {
+button#sendButton:active, #startGameButton:active {
   background-color: var(--color);
   color: var(--background-color);
 }
+
 
 
 input.auto {
@@ -229,6 +234,9 @@ input[type="text"].auto:focus-visible {
   outline: none;
 }
 
+#hintsList {
+  font-size: x-large;
+}
 
   </style>
 
@@ -243,52 +251,35 @@ input[type="text"].auto:focus-visible {
 
     <div id="levelSpecificHints">
 
-      <h1>READ THIS FIRST</h1>
-      <h2>If you get stuck look here for hints</h2>
+      <h1 style="text-align: center;">SEB's NEA game</h1>
 
-      how the game works
+      <h1>Before you play</h1>
+      <p>This is my A-level Computer Science project, and I'd love your constructive feedback.</p>
+      <p>Play for as long as you like, then please use the Feedback button in the bottom-right corner.</p>
+    
+      <h2>About the game</h2>
       <ul>
-        <li>you unlock new abilities while playing</li>
-        <li>the game has 8 sections</li>
-        <li>the last one is a bossfight</li>
+        <li>It should take about 20-35 minutes to complete.</li>
+        <li>You unlock new abilities as you play.</li>
+        <li>There are 8 sections, and the last one is a boss fight.</li>
       </ul>
-
-      <h3>It should take 10-30 mins to complete the whole game</h3>
-      <h3>after playing fill out the feedback form (bottom right)</h3>
-      <h3>thanks for playing SEBS nea game</h3>
+    
+      <br>
+      <button id="startGameButton">Start the Game</button>
 
     </div>
     
-    <br>
-    <br>
-    <h3>controls</h3>
+    <h2 style="padding-left: 1rem;">Controls</h2>
     <ul>
-      <li>WASD to move</li>
-      <li>Space to jump</li>
-      <li>Shift to dash</li>
-      <li>E to interact</li>
-      <li>Escape to pause game</li>
+      <li>WASD: move</li>
+      <li>Space: jump</li>
+      <li>Shift: dash</li>
+      <li>E: interact</li>
+      <li>Esc: pause</li>
+      <li>Specific controls for other machanics are explained in game</li>
     </ul>
 
-    <h1>Please Remember to give feedback</h1>
-  
-    <!-- all hints
-    <ul>
-      <li>hold jump to go higher</li>
-      <li>tap jump to go less high</li>
-  
-      <li>tap jump in air to double jump</li>
-      <li>tap shift in air to dash in the direction your looking</li>
-      <li>hold down and double jump to ground slam</li>
-  
-      <li>hold S to crouch</li>
-      <li>crouch whilst running to slide</li>
-      <li>jump whilst sliding to slide jump</li>
-  
-      <li>unlock the door to fight the boss</li>
-      <li>damage the boss by jumping on flashing weakpoints</li>
-    </ul> -->
-    
+
   </div>
 
   <div id="feedback" class="container hidden">
