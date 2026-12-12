@@ -660,8 +660,11 @@ export class Player extends physicsObject {
         else this.cyoteTime = 0
         
         // hold jump to go higher
-        if (this.pressedInputs.jump.active && this.jumpTime > 0 && this.jumpTime < this.maxJumpTime) {
-            this.velocity.y = this.jumpForce
+        const extra = Math.pow(Math.abs(1/60 - deltaTime)*100, 1.5)
+        const maxJumpTime = this.maxJumpTime + extra*20
+
+        if (this.pressedInputs.jump.active && this.jumpTime > 0 && this.jumpTime < maxJumpTime) {
+            this.velocity.y = this.jumpForce + extra * 0.1
             this.jumpTime += deltaTime * 1000
         } else {
             this.jumpTime = 0
@@ -732,6 +735,8 @@ export class Player extends physicsObject {
             this.dashTime = 0;
         }
 
+        const doubleJumpForce = this.doubleJumpForce + extra * 0.1 
+
         // start double jump
         const canDoubleJump = !this.justJumped && this.hasDoubleJump && !this.isOnFloor
         if (canDoubleJump && this.pressedInputs.jump.active) {
@@ -744,7 +749,7 @@ export class Player extends physicsObject {
 
                 if (this.dashFacingVector.y < 0) { // down
 
-                    this.velocity.y = -this.velocity.length() - this.doubleJumpForce;
+                    this.velocity.y = -this.velocity.length() - doubleJumpForce;
                     this.velocity.x = 0;
                     this.justJumped = true;
                     
@@ -752,8 +757,8 @@ export class Player extends physicsObject {
                     
                     if (this.unlocks.doubleJump) {
                         const direction = Math.sign(this.velocity.x)
-                        this.velocity.y = this.doubleJumpForce;
-                        this.velocity.x += direction * this.doubleJumpForce * 0.1;
+                        this.velocity.y = doubleJumpForce;
+                        this.velocity.x += direction * doubleJumpForce * 0.1;
                     }
                 }
             }
@@ -1099,11 +1104,13 @@ export class Enemy extends physicsObject {
         if (this.health > 0) this.movementLogic(deltaTime, level);
         else {
             
-            if (this.velocity.x>0) this.velocity.x = Math.max(0, this.velocity.x - this.deceleration.x)
-            else if (this.velocity.x<0) this.velocity.x = Math.min(0, this.velocity.x + this.deceleration.x)
+            const decelerateX = this.deceleration.x * deltaTime * 144
+            if (this.velocity.x>0) this.velocity.x = Math.max(0, this.velocity.x - decelerateX)
+            else if (this.velocity.x<0) this.velocity.x = Math.min(0, this.velocity.x + decelerateX)
         
-            if (this.velocity.y>0) this.velocity.y = Math.max(0, this.velocity.y - this.deceleration.y)
-            else if (this.velocity.y<0) this.velocity.y = Math.min(0, this.velocity.y + this.deceleration.y)
+            const decelerateY = this.deceleration.y * deltaTime * 144
+            if (this.velocity.y>0) this.velocity.y = Math.max(0, this.velocity.y - decelerateY)
+            else if (this.velocity.y<0) this.velocity.y = Math.min(0, this.velocity.y + decelerateY)
         
         }
         this.velocity.y -= this.baseGravity * deltaTime * 144

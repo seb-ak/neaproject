@@ -591,7 +591,8 @@ class Main {
         
         {
             logError(`FPS: ${this.fps}`);
-            
+            if (this.fps < 40) logError("low framerate game wont work as intended")
+
             this.deltaTime = (currentTime - this.lastTime) / 1000
             this.lastTime = currentTime
     
@@ -611,7 +612,7 @@ class Main {
             }
         }
 
-        this.deltaTime = Math.max(1/70, Math.min(1/30, this.deltaTime))
+        this.deltaTime = Math.max(1/60, Math.min(1/30, this.deltaTime))
 
         if (LOADING.size > 0 || !this.loaded) {
             this.loadingTime += this.deltaTime;
